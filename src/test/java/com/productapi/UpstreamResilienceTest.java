@@ -17,6 +17,8 @@ import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -91,5 +93,29 @@ class UpstreamResilienceTest {
                 .willReturn(okJson("{\"products\":[]}")));
         mvc.perform(get("/products")).andExpect(status().isOk())
                 .andExpect(content().json("[]"));
+    }
+    @Test void additiveUpstreamFieldsAndMissingOptionalPrimitivesStayCompatible() throws Exception {
+        UPSTREAM.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlEqualTo(PATH))
+                .willReturn(okJson("{\"id\":42,\"title\":\"Synthetic\",\"newField\":{\"example\":true}}")));
+        mvc.perform(get(PATH)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(42)).andExpect(jsonPath("$.price").value(0));
+        UPSTREAM.verify(1, getRequestedFor(urlEqualTo(PATH)));
+    }
+
+    @Test void createKeepsLegacyPartialBodyAndSingleUpstreamRequest() throws Exception {
+        UPSTREAM.stubFor(com.github.tomakehurst.wiremock.client.WireMock.post(urlEqualTo("/products/add"))
+                .withRequestBody(matchingJsonPath("$.title",equalTo("Synthetic")))
+                .willReturn(okJson("{\"id\":43,\"title\":\"Synthetic\",\"price\":19.25}")));
+        mvc.perform(post("/products/add").contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"Synthetic\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(43))
+                .andExpect(jsonPath("$.price").value(19.25));
+        UPSTREAM.verify(1,postRequestedFor(urlEqualTo("/products/add")));
+    }
+
+    @Test void deleteKeepsSingleUpstreamRequestAndAdditiveResponse() throws Exception {
+        UPSTREAM.stubFor(com.github.tomakehurst.wiremock.client.WireMock.delete(urlEqualTo(PATH))
+                .willReturn(okJson("{\"id\":42,\"isDeleted\":true}")));
+        mvc.perform(delete(PATH)).andExpect(status().isOk()).andExpect(jsonPath("$.id").value(42));
+        UPSTREAM.verify(1,deleteRequestedFor(urlEqualTo(PATH)));
     }
 }
