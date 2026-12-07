@@ -56,7 +56,7 @@ public class ProductServiceImpl implements ProductService {
 	public Optional<ProductDTO> updateProduct(Long id, ProductDTO productDTO) {
 		log.info("Call ProductServiceImpl.updateProduct ");
 
-		ProductDTO product = productFeignClient.updateProduct(id);
+		ProductDTO product = productFeignClient.updateProduct(id, productDTO);
 
 		return Optional.of(product);
 	}
