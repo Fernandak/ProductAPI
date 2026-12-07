@@ -16,6 +16,8 @@
 	<description>Projeto deuma API de produto</description>
 	<properties>
 		<java.version>17</java.version>
+		<!-- Security override: GHSA-ccrj-gw8r-854m and GHSA-rcgg-9c38-7xpx. -->
+		<opentelemetry.version>1.67.0</opentelemetry.version>
 		<spring-cloud.version>2025.1.5</spring-cloud.version>
 	</properties>
 	<dependencies>

@@ -38,9 +38,19 @@ class ProductObservabilityTest {
         String traceId = "11111111111111111111111111111111";
         UPSTREAM.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlEqualTo("/products/42"))
             .willReturn(okJson("{\"id\":42}")));
-        mvc.perform(get("/products/42").header("traceparent", "00-"+traceId+"-2222222222222222-01")
-            .header("baggage", "private=synthetic").header("Authorization", "Bearer synthetic"))
-            .andExpect(status().isOk());
+        // A real server exercises production observation filters, not MockMvc's test context.
+        try (var context = new org.springframework.boot.builder.SpringApplicationBuilder(ProductapiApplication.class)
+                .run("--server.address=127.0.0.1", "--server.port=0",
+                    "--productapi.base-url="+UPSTREAM.baseUrl(), "--management.tracing.sampling.probability=1.0",
+                    "--management.tracing.export.enabled=false")) {
+            int port = ((org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext)context)
+                .getWebServer().getPort();
+            var request = java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://127.0.0.1:"+port+"/products/42"))
+                .timeout(java.time.Duration.ofSeconds(10))
+                .header("traceparent", "00-"+traceId+"-2222222222222222-01")
+                .header("baggage", "private=synthetic").header("Authorization", "Bearer synthetic").GET().build();
+            assertEquals(200,java.net.http.HttpClient.newHttpClient().send(request,java.net.http.HttpResponse.BodyHandlers.discarding()).statusCode());
+        }
         UPSTREAM.verify(1, getRequestedFor(urlEqualTo("/products/42"))
             .withHeader("traceparent", matching("00-"+traceId+"-[0-9a-f]{16}-01"))
             .withoutHeader("Authorization").withoutHeader("baggage"));
