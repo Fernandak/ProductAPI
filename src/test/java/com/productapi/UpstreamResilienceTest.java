@@ -146,4 +146,12 @@ class UpstreamResilienceTest {
             .andExpect(status().isBadGateway()).andExpect(jsonPath("$.mutationOutcome").value("UNKNOWN"));
         UPSTREAM.verify(1, putRequestedFor(urlEqualTo(PATH)).withoutHeader("Authorization"));
     }
+
+    @Test void readRejectsMismatchedUpstreamIdWithoutMutationFlag() throws Exception {
+        UPSTREAM.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlEqualTo(PATH))
+            .willReturn(okJson("{\"id\":43}")));
+        mvc.perform(get(PATH)).andExpect(status().isBadGateway())
+            .andExpect(jsonPath("$.mutationOutcome").doesNotExist());
+        UPSTREAM.verify(1, getRequestedFor(urlEqualTo(PATH)));
+    }
 }

@@ -42,9 +42,8 @@ public class ProductServiceImpl implements ProductService {
 		log.info("Call ProductServiceImpl.getById ");
 
 		ProductDTO product = productFeignClient.getById(id);
-		//product.orElseThrow(RuntimeException::new);
 
-		if (product == null || product.id() <= 0) {
+		if (product == null || product.id() != id) {
 			throw new InvalidUpstreamResponseException();
 		}
 		return Optional.of(product);
