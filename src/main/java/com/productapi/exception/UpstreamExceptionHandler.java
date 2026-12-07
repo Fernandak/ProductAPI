@@ -1,6 +1,7 @@
 package com.productapi.exception;
 
 import feign.FeignException;
+import io.micrometer.core.instrument.MeterRegistry;
 import feign.RetryableException;
 import feign.codec.DecodeException;
 import java.net.SocketTimeoutException;
@@ -17,6 +18,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class UpstreamExceptionHandler {
     private static final Logger LOG = LoggerFactory.getLogger(UpstreamExceptionHandler.class);
+    private final MeterRegistry meters;
+
+    public UpstreamExceptionHandler(MeterRegistry meters) { this.meters = meters; }
 
     @ExceptionHandler(RetryableException.class)
     ResponseEntity<ProblemDetail> transportError(RetryableException error) {
@@ -57,6 +61,8 @@ public class UpstreamExceptionHandler {
             mutation = "POST".equals(method) || "PUT".equals(method) || "DELETE".equals(method);
         }
         boolean unknown = mutation && status.is5xxServerError();
+        meters.counter("product.upstream.failures", "status", Integer.toString(status.value()),
+                "mutation_outcome_unknown", Boolean.toString(unknown)).increment();
         LOG.warn("product.upstream.failure status={} mutationOutcomeUnknown={}", status.value(), unknown);
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, message);
         if (unknown) problem.setProperty("mutationOutcome", "UNKNOWN");

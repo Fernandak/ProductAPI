@@ -57,7 +57,7 @@ sequenceDiagram
 - Timeout de conexão 2 s e leitura 5 s por padrão; sem retries automáticos. Um timeout de escrita pode ter resultado desconhecido. / Default connect/read timeouts 2s/5s; no automatic retries. Mutation outcomes may be unknown.
 - Primitivos ausentes/nulos e campos adicionais preservam compatibilidade Jackson anterior. Validação completa de esquema não implementada. / Legacy Jackson compatibility retained; full schema validation not implemented.
 - Escritas exigem token Bearer externo; leituras permanecem públicas. / Writes require an external bearer token; reads remain public. See [mutation boundary](mutation-boundary.md).
-- Sem armazenamento de idempotência, reconciliação, métricas distribuídas ou tracing; não afirmar garantias que o upstream não oferece. / No idempotency store, reconciliation or distributed tracing guarantees.
+- Sem armazenamento de idempotência ou reconciliação. Observação e propagação W3C locais, sem exportação externa por padrão. / No idempotency store or reconciliation; local observations and W3C propagation, no external export by default. See [observability](observability.md).
 
 ## Verificação / Verification
 
