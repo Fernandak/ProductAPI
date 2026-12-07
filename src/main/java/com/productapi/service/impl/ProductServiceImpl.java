@@ -27,7 +27,7 @@ public class ProductServiceImpl implements ProductService {
 
 		ProductList list = productFeignClient.getProducts();
 
-		if (list == null || list.getProducts() == null || list.getProducts().stream().anyMatch(p -> p == null)) {
+		if (list == null || list.getProducts() == null || list.getProducts().stream().anyMatch(p -> p == null || p.id() <= 0)) {
 			throw new InvalidUpstreamResponseException();
 		}
 		List<ProductDTO> productList = list.getProducts();
@@ -44,7 +44,7 @@ public class ProductServiceImpl implements ProductService {
 		ProductDTO product = productFeignClient.getById(id);
 		//product.orElseThrow(RuntimeException::new);
 
-		if (product == null) {
+		if (product == null || product.id() <= 0) {
 			throw new InvalidUpstreamResponseException();
 		}
 		return Optional.of(product);
@@ -56,7 +56,7 @@ public class ProductServiceImpl implements ProductService {
 
 		ProductDTO product = productFeignClient.addProduct(productDTO);
 
-		if (product == null) {
+		if (product == null || product.id() <= 0) {
 			throw new InvalidUpstreamResponseException();
 		}
 		return Optional.of(product);
@@ -68,7 +68,7 @@ public class ProductServiceImpl implements ProductService {
 
 		ProductDTO product = productFeignClient.updateProduct(id, productDTO);
 
-		if (product == null) {
+		if (product == null || product.id() != id) {
 			throw new InvalidUpstreamResponseException();
 		}
 		return Optional.of(product);
@@ -80,7 +80,7 @@ public class ProductServiceImpl implements ProductService {
 
 		ProductDTO product = productFeignClient.deleteProduct(id);
 
-		if (product == null) {
+		if (product == null || product.id() != id) {
 			throw new InvalidUpstreamResponseException();
 		}
 		return Optional.of(product);

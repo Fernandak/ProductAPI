@@ -56,7 +56,7 @@ sequenceDiagram
 - Sem banco local ou garantia de persistência no DummyJSON; mutações simuladas não constituem CRUD durável. / No local database or durable CRUD guarantee.
 - Timeout de conexão 2 s e leitura 5 s por padrão; sem retries automáticos. Um timeout de escrita pode ter resultado desconhecido. / Default connect/read timeouts 2s/5s; no automatic retries. Mutation outcomes may be unknown.
 - Primitivos ausentes/nulos e campos adicionais preservam compatibilidade Jackson anterior. Validação completa de esquema não implementada. / Legacy Jackson compatibility retained; full schema validation not implemented.
-- Sem autenticação/autorização nos endpoints nesta revisão; não expor publicamente como serviço de produção. / Endpoints are unauthenticated in this revision; do not expose as a production service.
+- Escritas exigem token Bearer externo; leituras permanecem públicas. / Writes require an external bearer token; reads remain public. See [mutation boundary](mutation-boundary.md).
 - Sem armazenamento de idempotência, reconciliação, métricas distribuídas ou tracing; não afirmar garantias que o upstream não oferece. / No idempotency store, reconciliation or distributed tracing guarantees.
 
 ## Verificação / Verification

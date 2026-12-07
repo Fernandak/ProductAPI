@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest
+@SpringBootTest(properties = "productapi.write-token=synthetic-fixture-token-not-a-secret-123")
 @AutoConfigureMockMvc
 class ProductUpdateContractTest {
     private static final WireMockServer upstream = new WireMockServer(options().dynamicPort().bindAddress("127.0.0.1"));
@@ -51,7 +51,7 @@ class ProductUpdateContractTest {
             .withHeader("Content-Type", containing("application/json"))
             .withRequestBody(equalToJson(request))
             .willReturn(okJson(request)));
-        mvc.perform(put("/products/42").contentType(MediaType.APPLICATION_JSON).content(request))
+        mvc.perform(put("/products/42").header("Authorization", "Bearer synthetic-fixture-token-not-a-secret-123").contentType(MediaType.APPLICATION_JSON).content(request))
             .andExpect(status().isOk()).andExpect(jsonPath("$.title").value("Synthetic product"))
             .andExpect(jsonPath("$.price").value(19.25));
         upstream.verify(1, putRequestedFor(urlEqualTo("/products/42")).withRequestBody(equalToJson(request)));

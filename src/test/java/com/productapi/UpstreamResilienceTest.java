@@ -22,7 +22,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest
+@SpringBootTest(properties = "productapi.write-token=synthetic-fixture-token-not-a-secret-123")
 @AutoConfigureMockMvc
 class UpstreamResilienceTest {
     private static final WireMockServer UPSTREAM = new WireMockServer(options().dynamicPort().bindAddress("127.0.0.1"));
@@ -83,8 +83,8 @@ class UpstreamResilienceTest {
     @Test void mutationTimeoutIsNotRetried() throws Exception {
         UPSTREAM.stubFor(com.github.tomakehurst.wiremock.client.WireMock.put(urlEqualTo(PATH))
                 .willReturn(okJson("{\"id\":42}").withFixedDelay(2500)));
-        mvc.perform(put(PATH).contentType(MediaType.APPLICATION_JSON).content("{\"id\":42,\"title\":\"Synthetic\"}"))
-                .andExpect(status().isGatewayTimeout());
+        mvc.perform(put(PATH).header("Authorization", "Bearer synthetic-fixture-token-not-a-secret-123").contentType(MediaType.APPLICATION_JSON).content("{\"id\":42,\"title\":\"Synthetic\"}"))
+                .andExpect(status().isGatewayTimeout()).andExpect(jsonPath("$.mutationOutcome").value("UNKNOWN"));
         UPSTREAM.verify(1, putRequestedFor(urlEqualTo(PATH)));
     }
 
@@ -106,7 +106,7 @@ class UpstreamResilienceTest {
         UPSTREAM.stubFor(com.github.tomakehurst.wiremock.client.WireMock.post(urlEqualTo("/products/add"))
                 .withRequestBody(matchingJsonPath("$.title",equalTo("Synthetic")))
                 .willReturn(okJson("{\"id\":43,\"title\":\"Synthetic\",\"price\":19.25}")));
-        mvc.perform(post("/products/add").contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"Synthetic\"}"))
+        mvc.perform(post("/products/add").header("Authorization", "Bearer synthetic-fixture-token-not-a-secret-123").contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"Synthetic\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(43))
                 .andExpect(jsonPath("$.price").value(19.25));
         UPSTREAM.verify(1,postRequestedFor(urlEqualTo("/products/add")));
@@ -115,7 +115,35 @@ class UpstreamResilienceTest {
     @Test void deleteKeepsSingleUpstreamRequestAndAdditiveResponse() throws Exception {
         UPSTREAM.stubFor(com.github.tomakehurst.wiremock.client.WireMock.delete(urlEqualTo(PATH))
                 .willReturn(okJson("{\"id\":42,\"isDeleted\":true}")));
-        mvc.perform(delete(PATH)).andExpect(status().isOk()).andExpect(jsonPath("$.id").value(42));
+        mvc.perform(delete(PATH).header("Authorization", "Bearer synthetic-fixture-token-not-a-secret-123")).andExpect(status().isOk()).andExpect(jsonPath("$.id").value(42));
         UPSTREAM.verify(1,deleteRequestedFor(urlEqualTo(PATH)));
+    }
+
+    @Test void rejectsUnauthenticatedMutationBeforeUpstream() throws Exception {
+        mvc.perform(post("/products/add").contentType(MediaType.APPLICATION_JSON).content("{}"))
+            .andExpect(status().isUnauthorized());
+        mvc.perform(put(PATH).header("Authorization", "Bearer incorrect")
+            .contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isUnauthorized());
+        mvc.perform(delete(PATH).header("Authorization", "Bearer synthetic-fixture-token-not-a-secret-123", "Bearer other"))
+            .andExpect(status().isUnauthorized());
+        UPSTREAM.verify(0, anyRequestedFor(anyUrl()));
+    }
+
+    @Test void rejectsInvalidNumericInputAndMismatchedIdWithoutUpstream() throws Exception {
+        mvc.perform(get("/products/0")).andExpect(status().isBadRequest());
+        mvc.perform(put(PATH).header("Authorization", "Bearer synthetic-fixture-token-not-a-secret-123")
+            .contentType(MediaType.APPLICATION_JSON).content("{\"id\":41}")).andExpect(status().isBadRequest());
+        mvc.perform(post("/products/add").header("Authorization", "Bearer synthetic-fixture-token-not-a-secret-123")
+            .contentType(MediaType.APPLICATION_JSON).content("{\"price\":-1}")).andExpect(status().isBadRequest());
+        UPSTREAM.verify(0, anyRequestedFor(anyUrl()));
+    }
+
+    @Test void inconsistentResponseIdentityIsRejectedAndCredentialNotForwarded() throws Exception {
+        UPSTREAM.stubFor(com.github.tomakehurst.wiremock.client.WireMock.put(urlEqualTo(PATH))
+            .willReturn(okJson("{\"id\":43}")));
+        mvc.perform(put(PATH).header("Authorization", "Bearer synthetic-fixture-token-not-a-secret-123")
+            .contentType(MediaType.APPLICATION_JSON).content("{\"id\":42}"))
+            .andExpect(status().isBadGateway()).andExpect(jsonPath("$.mutationOutcome").value("UNKNOWN"));
+        UPSTREAM.verify(1, putRequestedFor(urlEqualTo(PATH)).withoutHeader("Authorization"));
     }
 }

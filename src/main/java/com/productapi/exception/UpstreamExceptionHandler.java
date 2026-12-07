@@ -7,6 +7,8 @@ import java.net.SocketTimeoutException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -43,9 +45,21 @@ public class UpstreamExceptionHandler {
         };
     }
 
+    @ExceptionHandler(InvalidProductRequestException.class)
+    ResponseEntity<ProblemDetail> invalidRequest() {
+        return ResponseEntity.badRequest().body(ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Invalid product request"));
+    }
+
     private ResponseEntity<ProblemDetail> response(HttpStatus status, String message) {
-        LOG.warn("product.upstream.failure status={}", status.value());
+        boolean mutation = false;
+        if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs) {
+            String method = attrs.getRequest().getMethod();
+            mutation = "POST".equals(method) || "PUT".equals(method) || "DELETE".equals(method);
+        }
+        boolean unknown = mutation && status.is5xxServerError();
+        LOG.warn("product.upstream.failure status={} mutationOutcomeUnknown={}", status.value(), unknown);
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, message);
+        if (unknown) problem.setProperty("mutationOutcome", "UNKNOWN");
         return ResponseEntity.status(status).body(problem);
     }
 }
