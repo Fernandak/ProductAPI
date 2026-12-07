@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.productapi.dto.ProductDTO;
+import com.productapi.exception.InvalidUpstreamResponseException;
 import com.productapi.feignclients.ProductFeignClient;
 import com.productapi.list.ProductList;
 import com.productapi.service.ProductService;
@@ -26,6 +27,9 @@ public class ProductServiceImpl implements ProductService {
 
 		ProductList list = productFeignClient.getProducts();
 
+		if (list == null || list.getProducts() == null || list.getProducts().stream().anyMatch(p -> p == null)) {
+			throw new InvalidUpstreamResponseException();
+		}
 		List<ProductDTO> productList = list.getProducts();
 
 		Optional<List<ProductDTO>> product = Optional.of(productList);
@@ -40,6 +44,9 @@ public class ProductServiceImpl implements ProductService {
 		ProductDTO product = productFeignClient.getById(id);
 		//product.orElseThrow(RuntimeException::new);
 
+		if (product == null) {
+			throw new InvalidUpstreamResponseException();
+		}
 		return Optional.of(product);
 	}
 
@@ -49,6 +56,9 @@ public class ProductServiceImpl implements ProductService {
 
 		ProductDTO product = productFeignClient.addProduct(productDTO);
 
+		if (product == null) {
+			throw new InvalidUpstreamResponseException();
+		}
 		return Optional.of(product);
 	}
 
@@ -58,6 +68,9 @@ public class ProductServiceImpl implements ProductService {
 
 		ProductDTO product = productFeignClient.updateProduct(id, productDTO);
 
+		if (product == null) {
+			throw new InvalidUpstreamResponseException();
+		}
 		return Optional.of(product);
 	}
 
@@ -67,6 +80,9 @@ public class ProductServiceImpl implements ProductService {
 
 		ProductDTO product = productFeignClient.deleteProduct(id);
 
+		if (product == null) {
+			throw new InvalidUpstreamResponseException();
+		}
 		return Optional.of(product);
 	}
 

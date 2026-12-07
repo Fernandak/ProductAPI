@@ -13,7 +13,7 @@ import com.productapi.dto.ProductDTO;
 import com.productapi.list.ProductList;
 
 @Component
-@FeignClient(value = "productapi", url = "${productapi.base-url:https://dummyjson.com/}")
+@FeignClient(value = "productapi", url = "${productapi.base-url:https://dummyjson.com/}", configuration = ProductFeignConfiguration.class)
 public interface ProductFeignClient {
 
 	@GetMapping(value = "/products")
