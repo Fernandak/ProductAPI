@@ -40,3 +40,7 @@ Siga os passos abaixo:
 ## Validação e configuração
 
 Java 17; Spring Boot 4.0.10 e Spring Cloud 2025.1.5. Execute `mvn test` em ambiente isolado; os testes de integração usam WireMock local. A URL upstream pode ser configurada por `productapi.base-url` (variável Spring `PRODUCTAPI_BASE_URL`); os timeouts são `PRODUCTAPI_CONNECT_TIMEOUT_MS` e `PRODUCTAPI_READ_TIMEOUT_MS`. A API usa DummyJSON como demonstração, sem garantia de persistência das mutações. Não use com dados ou credenciais reais. Consulte [resiliência](docs/upstream-resilience.md) e [modernização](docs/dependency-modernization.md). A documentação desta branch descreve proposta em revisão, não release publicado.
+
+## Arquitetura / Architecture
+
+Consulte [componentes, fluxos, contratos HTTP e limites de segurança](docs/architecture.md). / See the [architecture, HTTP contracts and security limitations](docs/architecture.md).
