@@ -1,0 +1,421 @@
+{
+  "sourceSha": "7208d720d2873b0684c5c985f2c35e3ab5924eb2",
+  "run": "https://github.com/Fernandak/ProductAPI/actions/runs/47842374121",
+  "dependencies": [
+    {
+      "package": "ch.qos.logback:logback-classic",
+      "version": "1.4.11",
+      "scope": "compile"
+    },
+    {
+      "package": "ch.qos.logback:logback-core",
+      "version": "1.4.11",
+      "scope": "compile"
+    },
+    {
+      "package": "com.fasterxml.jackson.core:jackson-annotations",
+      "version": "2.14.3",
+      "scope": "compile"
+    },
+    {
+      "package": "com.fasterxml.jackson.core:jackson-core",
+      "version": "2.14.3",
+      "scope": "compile"
+    },
+    {
+      "package": "com.fasterxml.jackson.core:jackson-databind",
+      "version": "2.14.3",
+      "scope": "compile"
+    },
+    {
+      "package": "com.fasterxml.jackson.datatype:jackson-datatype-jdk8",
+      "version": "2.14.3",
+      "scope": "compile"
+    },
+    {
+      "package": "com.fasterxml.jackson.datatype:jackson-datatype-jsr310",
+      "version": "2.14.3",
+      "scope": "compile"
+    },
+    {
+      "package": "com.fasterxml.jackson.module:jackson-module-parameter-names",
+      "version": "2.14.3",
+      "scope": "compile"
+    },
+    {
+      "package": "com.jayway.jsonpath:json-path",
+      "version": "2.7.0",
+      "scope": "test"
+    },
+    {
+      "package": "com.vaadin.external.google:android-json",
+      "version": "0.0.20131108.vaadin1",
+      "scope": "test"
+    },
+    {
+      "package": "commons-fileupload:commons-fileupload",
+      "version": "1.5",
+      "scope": "compile"
+    },
+    {
+      "package": "commons-io:commons-io",
+      "version": "2.11.0",
+      "scope": "compile"
+    },
+    {
+      "package": "io.github.openfeign:feign-core",
+      "version": "12.4",
+      "scope": "compile"
+    },
+    {
+      "package": "io.github.openfeign:feign-slf4j",
+      "version": "12.4",
+      "scope": "compile"
+    },
+    {
+      "package": "io.github.openfeign.form:feign-form",
+      "version": "3.8.0",
+      "scope": "compile"
+    },
+    {
+      "package": "io.github.openfeign.form:feign-form-spring",
+      "version": "3.8.0",
+      "scope": "compile"
+    },
+    {
+      "package": "io.micrometer:micrometer-commons",
+      "version": "1.10.12",
+      "scope": "compile"
+    },
+    {
+      "package": "io.micrometer:micrometer-observation",
+      "version": "1.10.12",
+      "scope": "compile"
+    },
+    {
+      "package": "jakarta.activation:jakarta.activation-api",
+      "version": "2.1.2",
+      "scope": "test"
+    },
+    {
+      "package": "jakarta.annotation:jakarta.annotation-api",
+      "version": "2.1.1",
+      "scope": "compile"
+    },
+    {
+      "package": "jakarta.xml.bind:jakarta.xml.bind-api",
+      "version": "4.0.1",
+      "scope": "test"
+    },
+    {
+      "package": "net.bytebuddy:byte-buddy",
+      "version": "1.12.23",
+      "scope": "test"
+    },
+    {
+      "package": "net.bytebuddy:byte-buddy-agent",
+      "version": "1.12.23",
+      "scope": "test"
+    },
+    {
+      "package": "net.minidev:accessors-smart",
+      "version": "2.4.11",
+      "scope": "test"
+    },
+    {
+      "package": "net.minidev:json-smart",
+      "version": "2.4.11",
+      "scope": "test"
+    },
+    {
+      "package": "org.apache.logging.log4j:log4j-api",
+      "version": "2.19.0",
+      "scope": "compile"
+    },
+    {
+      "package": "org.apache.logging.log4j:log4j-to-slf4j",
+      "version": "2.19.0",
+      "scope": "compile"
+    },
+    {
+      "package": "org.apache.tomcat.embed:tomcat-embed-core",
+      "version": "10.1.15",
+      "scope": "compile"
+    },
+    {
+      "package": "org.apache.tomcat.embed:tomcat-embed-el",
+      "version": "10.1.15",
+      "scope": "compile"
+    },
+    {
+      "package": "org.apache.tomcat.embed:tomcat-embed-websocket",
+      "version": "10.1.15",
+      "scope": "compile"
+    },
+    {
+      "package": "org.apiguardian:apiguardian-api",
+      "version": "1.1.2",
+      "scope": "test"
+    },
+    {
+      "package": "org.aspectj:aspectjweaver",
+      "version": "1.9.20",
+      "scope": "compile"
+    },
+    {
+      "package": "org.assertj:assertj-core",
+      "version": "3.23.1",
+      "scope": "test"
+    },
+    {
+      "package": "org.bouncycastle:bcpkix-jdk18on",
+      "version": "1.73",
+      "scope": "compile"
+    },
+    {
+      "package": "org.bouncycastle:bcprov-jdk18on",
+      "version": "1.73",
+      "scope": "compile"
+    },
+    {
+      "package": "org.bouncycastle:bcutil-jdk18on",
+      "version": "1.73",
+      "scope": "compile"
+    },
+    {
+      "package": "org.hamcrest:hamcrest",
+      "version": "2.2",
+      "scope": "test"
+    },
+    {
+      "package": "org.junit.jupiter:junit-jupiter",
+      "version": "5.9.3",
+      "scope": "test"
+    },
+    {
+      "package": "org.junit.jupiter:junit-jupiter-api",
+      "version": "5.9.3",
+      "scope": "test"
+    },
+    {
+      "package": "org.junit.jupiter:junit-jupiter-engine",
+      "version": "5.9.3",
+      "scope": "test"
+    },
+    {
+      "package": "org.junit.jupiter:junit-jupiter-params",
+      "version": "5.9.3",
+      "scope": "test"
+    },
+    {
+      "package": "org.junit.platform:junit-platform-commons",
+      "version": "1.9.3",
+      "scope": "test"
+    },
+    {
+      "package": "org.junit.platform:junit-platform-engine",
+      "version": "1.9.3",
+      "scope": "test"
+    },
+    {
+      "package": "org.mockito:mockito-core",
+      "version": "4.8.1",
+      "scope": "test"
+    },
+    {
+      "package": "org.mockito:mockito-junit-jupiter",
+      "version": "4.8.1",
+      "scope": "test"
+    },
+    {
+      "package": "org.objenesis:objenesis",
+      "version": "3.2",
+      "scope": "test"
+    },
+    {
+      "package": "org.opentest4j:opentest4j",
+      "version": "1.2.0",
+      "scope": "test"
+    },
+    {
+      "package": "org.ow2.asm:asm",
+      "version": "9.3",
+      "scope": "test"
+    },
+    {
+      "package": "org.projectlombok:lombok",
+      "version": "1.18.30",
+      "scope": "compile"
+    },
+    {
+      "package": "org.skyscreamer:jsonassert",
+      "version": "1.5.1",
+      "scope": "test"
+    },
+    {
+      "package": "org.slf4j:jul-to-slf4j",
+      "version": "2.0.9",
+      "scope": "compile"
+    },
+    {
+      "package": "org.slf4j:slf4j-api",
+      "version": "2.0.9",
+      "scope": "compile"
+    },
+    {
+      "package": "org.springframework:spring-aop",
+      "version": "6.0.13",
+      "scope": "compile"
+    },
+    {
+      "package": "org.springframework:spring-beans",
+      "version": "6.0.13",
+      "scope": "compile"
+    },
+    {
+      "package": "org.springframework:spring-context",
+      "version": "6.0.13",
+      "scope": "compile"
+    },
+    {
+      "package": "org.springframework:spring-core",
+      "version": "6.0.13",
+      "scope": "compile"
+    },
+    {
+      "package": "org.springframework:spring-expression",
+      "version": "6.0.13",
+      "scope": "compile"
+    },
+    {
+      "package": "org.springframework:spring-jcl",
+      "version": "6.0.13",
+      "scope": "compile"
+    },
+    {
+      "package": "org.springframework:spring-test",
+      "version": "6.0.13",
+      "scope": "test"
+    },
+    {
+      "package": "org.springframework:spring-web",
+      "version": "6.0.13",
+      "scope": "compile"
+    },
+    {
+      "package": "org.springframework:spring-webmvc",
+      "version": "6.0.13",
+      "scope": "compile"
+    },
+    {
+      "package": "org.springframework.boot:spring-boot",
+      "version": "3.0.12",
+      "scope": "compile"
+    },
+    {
+      "package": "org.springframework.boot:spring-boot-autoconfigure",
+      "version": "3.0.12",
+      "scope": "compile"
+    },
+    {
+      "package": "org.springframework.boot:spring-boot-devtools",
+      "version": "3.0.12",
+      "scope": "runtime"
+    },
+    {
+      "package": "org.springframework.boot:spring-boot-starter",
+      "version": "3.0.12",
+      "scope": "compile"
+    },
+    {
+      "package": "org.springframework.boot:spring-boot-starter-aop",
+      "version": "3.0.12",
+      "scope": "compile"
+    },
+    {
+      "package": "org.springframework.boot:spring-boot-starter-json",
+      "version": "3.0.12",
+      "scope": "compile"
+    },
+    {
+      "package": "org.springframework.boot:spring-boot-starter-logging",
+      "version": "3.0.12",
+      "scope": "compile"
+    },
+    {
+      "package": "org.springframework.boot:spring-boot-starter-test",
+      "version": "3.0.12",
+      "scope": "test"
+    },
+    {
+      "package": "org.springframework.boot:spring-boot-starter-tomcat",
+      "version": "3.0.12",
+      "scope": "compile"
+    },
+    {
+      "package": "org.springframework.boot:spring-boot-starter-web",
+      "version": "3.0.12",
+      "scope": "compile"
+    },
+    {
+      "package": "org.springframework.boot:spring-boot-test",
+      "version": "3.0.12",
+      "scope": "test"
+    },
+    {
+      "package": "org.springframework.boot:spring-boot-test-autoconfigure",
+      "version": "3.0.12",
+      "scope": "test"
+    },
+    {
+      "package": "org.springframework.cloud:spring-cloud-commons",
+      "version": "4.0.4",
+      "scope": "compile"
+    },
+    {
+      "package": "org.springframework.cloud:spring-cloud-context",
+      "version": "4.0.4",
+      "scope": "compile"
+    },
+    {
+      "package": "org.springframework.cloud:spring-cloud-openfeign-core",
+      "version": "4.0.4",
+      "scope": "compile"
+    },
+    {
+      "package": "org.springframework.cloud:spring-cloud-starter",
+      "version": "4.0.4",
+      "scope": "compile"
+    },
+    {
+      "package": "org.springframework.cloud:spring-cloud-starter-openfeign",
+      "version": "4.0.4",
+      "scope": "compile"
+    },
+    {
+      "package": "org.springframework.security:spring-security-crypto",
+      "version": "6.0.8",
+      "scope": "compile"
+    },
+    {
+      "package": "org.springframework.security:spring-security-rsa",
+      "version": "1.0.12.RELEASE",
+      "scope": "compile"
+    },
+    {
+      "package": "org.wiremock:wiremock-standalone",
+      "version": "3.13.1",
+      "scope": "test"
+    },
+    {
+      "package": "org.xmlunit:xmlunit-core",
+      "version": "2.9.1",
+      "scope": "test"
+    },
+    {
+      "package": "org.yaml:snakeyaml",
+      "version": "1.33",
+      "scope": "compile"
+    }
+  ]
+}

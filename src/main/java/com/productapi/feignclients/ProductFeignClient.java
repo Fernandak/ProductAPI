@@ -7,12 +7,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import com.productapi.dto.ProductDTO;
 import com.productapi.list.ProductList;
 
 @Component
-@FeignClient(value = "productapi", url = "https://dummyjson.com/")
+@FeignClient(value = "productapi", url = "${productapi.base-url:https://dummyjson.com/}", configuration = ProductFeignConfiguration.class)
 public interface ProductFeignClient {
 
 	@GetMapping(value = "/products")
@@ -22,10 +23,10 @@ public interface ProductFeignClient {
 	ProductDTO getById(@PathVariable("id") Long id);
 
 	@PostMapping(value = "/products/add")
-	ProductDTO addProduct(ProductDTO productDTO);
+	ProductDTO addProduct(@RequestBody ProductDTO productDTO);
 
 	@PutMapping(value = "/products/{id}")
-	ProductDTO updateProduct(@PathVariable("id") Long id);
+	ProductDTO updateProduct(@PathVariable("id") Long id, @RequestBody ProductDTO productDTO);
 
 	@DeleteMapping(value = "/products/{id}")
 	ProductDTO deleteProduct(@PathVariable("id") Long id);
