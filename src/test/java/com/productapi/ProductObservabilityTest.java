@@ -42,7 +42,11 @@ class ProductObservabilityTest {
         try (var context = new org.springframework.boot.builder.SpringApplicationBuilder(ProductapiApplication.class)
                 .run("--server.address=127.0.0.1", "--server.port=0",
                     "--productapi.base-url="+UPSTREAM.baseUrl(), "--management.tracing.sampling.probability=1.0",
-                    "--management.tracing.export.enabled=false")) {
+                    "--management.tracing.export.enabled=true", "--management.tracing.export.otlp.enabled=false")) {
+            assertTrue(context.getBeansOfType(Class.forName("io.opentelemetry.sdk.trace.export.SpanExporter")).isEmpty(),
+                "No trace exporters configured");
+            assertTrue(context.getBeansOfType(Class.forName("io.opentelemetry.sdk.logs.export.LogRecordExporter")).isEmpty(),
+                "No log exporters configured");
             int port = ((org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext)context)
                 .getWebServer().getPort();
             var request = java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://127.0.0.1:"+port+"/products/42"))
