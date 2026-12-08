@@ -154,4 +154,34 @@ class UpstreamResilienceTest {
             .andExpect(jsonPath("$.mutationOutcome").doesNotExist());
         UPSTREAM.verify(1, getRequestedFor(urlEqualTo(PATH)));
     }
+
+    @Test void rejectsDuplicateUpstreamProductIds() throws Exception {
+        UPSTREAM.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlEqualTo("/products"))
+            .willReturn(okJson("{\"products\":[{\"id\":42},{\"id\":42}]}")));
+        mvc.perform(get("/products")).andExpect(status().isBadGateway())
+            .andExpect(jsonPath("$.mutationOutcome").doesNotExist());
+        UPSTREAM.verify(1, getRequestedFor(urlEqualTo("/products")));
+    }
+
+    @Test void rejectsImpossibleUpstreamNumericValues() throws Exception {
+        for (String payload : new String[]{
+                "{\"id\":42,\"price\":-1}", "{\"id\":42,\"stock\":-1}",
+                "{\"id\":42,\"discountPercentage\":101}", "{\"id\":42,\"rating\":-1}"}) {
+            UPSTREAM.resetAll();
+            UPSTREAM.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlEqualTo(PATH))
+                .willReturn(okJson(payload)));
+            mvc.perform(get(PATH)).andExpect(status().isBadGateway())
+                .andExpect(jsonPath("$.mutationOutcome").doesNotExist());
+            UPSTREAM.verify(1, getRequestedFor(urlEqualTo(PATH)));
+        }
+    }
+
+    @Test void impossibleMutationResultRemainsUnknownAndIsNotRetried() throws Exception {
+        UPSTREAM.stubFor(com.github.tomakehurst.wiremock.client.WireMock.put(urlEqualTo(PATH))
+            .willReturn(okJson("{\"id\":42,\"stock\":-1}")));
+        mvc.perform(put(PATH).header("Authorization", "Bearer synthetic-fixture-token-not-a-secret-123")
+            .contentType(MediaType.APPLICATION_JSON).content("{\"id\":42}"))
+            .andExpect(status().isBadGateway()).andExpect(jsonPath("$.mutationOutcome").value("UNKNOWN"));
+        UPSTREAM.verify(1, putRequestedFor(urlEqualTo(PATH)).withoutHeader("Authorization"));
+    }
 }

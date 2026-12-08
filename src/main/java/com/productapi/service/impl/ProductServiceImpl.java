@@ -1,5 +1,6 @@
 package com.productapi.service.impl;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 
@@ -27,7 +28,8 @@ public class ProductServiceImpl implements ProductService {
 
 		ProductList list = productFeignClient.getProducts();
 
-		if (list == null || list.getProducts() == null || list.getProducts().stream().anyMatch(p -> p == null || p.id() <= 0)) {
+		var seenIds = new HashSet<Long>();
+		if (list == null || list.getProducts() == null || list.getProducts().stream().anyMatch(p -> !validProduct(p) || !seenIds.add(p.id()))) {
 			throw new InvalidUpstreamResponseException();
 		}
 		List<ProductDTO> productList = list.getProducts();
@@ -43,7 +45,7 @@ public class ProductServiceImpl implements ProductService {
 
 		ProductDTO product = productFeignClient.getById(id);
 
-		if (product == null || product.id() != id) {
+		if (!validProduct(product) || product.id() != id) {
 			throw new InvalidUpstreamResponseException();
 		}
 		return Optional.of(product);
@@ -55,7 +57,7 @@ public class ProductServiceImpl implements ProductService {
 
 		ProductDTO product = productFeignClient.addProduct(productDTO);
 
-		if (product == null || product.id() <= 0) {
+		if (!validProduct(product)) {
 			throw new InvalidUpstreamResponseException();
 		}
 		return Optional.of(product);
@@ -67,7 +69,7 @@ public class ProductServiceImpl implements ProductService {
 
 		ProductDTO product = productFeignClient.updateProduct(id, productDTO);
 
-		if (product == null || product.id() != id) {
+		if (!validProduct(product) || product.id() != id) {
 			throw new InvalidUpstreamResponseException();
 		}
 		return Optional.of(product);
@@ -79,10 +81,18 @@ public class ProductServiceImpl implements ProductService {
 
 		ProductDTO product = productFeignClient.deleteProduct(id);
 
-		if (product == null || product.id() != id) {
+		if (!validProduct(product) || product.id() != id) {
 			throw new InvalidUpstreamResponseException();
 		}
 		return Optional.of(product);
 	}
 
+
+    // Preserve legacy optional/zero-default fields, but reject impossible decoded values.
+    private static boolean validProduct(ProductDTO product) {
+        return product != null && product.id() > 0 && Double.isFinite(product.price()) && product.price() >= 0
+                && Double.isFinite(product.discountPercentage()) && product.discountPercentage() >= 0
+                && product.discountPercentage() <= 100 && Double.isFinite(product.rating()) && product.rating() >= 0
+                && product.stock() >= 0;
+    }
 }
