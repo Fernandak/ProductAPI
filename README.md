@@ -44,3 +44,6 @@ Java 17; Spring Boot 4.0.10 e Spring Cloud 2025.1.5. Execute `mvn test` em ambie
 ## Arquitetura / Architecture
 
 Consulte [componentes, fluxos, contratos HTTP e limites de segurança](docs/architecture.md). / See the [architecture, HTTP contracts and security limitations](docs/architecture.md).
+
+
+CI: GitHub Actions roda a suite a cada PR.
